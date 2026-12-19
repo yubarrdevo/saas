@@ -1,137 +1,54 @@
-# Jellyfin Samsung TV App Installer
+# Jellyfin for Samsung TVs
 
-Easy solutions to install and access Jellyfin on your Samsung Smart TV (2015 or newer with Tizen OS).
+Install the Jellyfin client on a Samsung TV running Tizen, or use the TV browser to reach an existing Jellyfin server. The installer runs on a computer on the same local network as the TV.
 
-**🇧🇷 [Versão em Português / Portuguese Version](README.pt-BR.md)**
+[Português](README.pt-BR.md) · [Quick start](QUICK_START.md) · [Compare methods](COMPARISON.md) · [Instalação remota](INSTALACAO_REMOTA.md)
 
-**📡 Remote Installation:** Installing remotely via SSH? See the [**Remote Installation Guide (Portuguese)**](INSTALACAO_REMOTA.md)
+## Prepare the TV
 
-## 🎯 Quick Start - Choose Your Method
+1. Check that your TV runs Tizen and supports Developer Mode. On the Apps screen, enter `12345` and turn Developer Mode on.
+2. Enter the computer’s IPv4 address on the TV network. If the computer has several network interfaces, check which one can reach the TV.
+3. Restart the TV and find its own IPv4 address in the network settings. The script asks for this second address.
 
-### Method 1: Docker Automated Installer (Easiest! ⭐)
+Samsung documents the [connection and developer settings](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html). The menus can vary by model.
 
-This is the simplest method that requires minimal setup.
+## Install with Docker
 
-**Requirements:**
-- Docker installed on your computer
-- TV and computer on the same network
-- Samsung Smart TV (2015 or newer)
+Start Docker and run these commands in Bash on Linux or macOS.
 
-**Steps:**
-1. Enable Developer Mode on your TV:
-   - Open Smart Hub (press the Home button)
-   - Go to Apps
-   - Enter: `12345` on your remote
-   - Toggle "Developer mode" to ON
-   - Enter your computer's IP address
-   - Restart your TV
+```bash
+git clone https://github.com/yuri-rod/saas.git
+cd saas
+./install-jellyfin.sh
+```
 
-2. Run the installer:
-   ```bash
-   ./install-jellyfin.sh
-   ```
+The script pulls [Georift’s community image](https://github.com/Georift/install-jellyfin-tizen) on each run and passes the TV address as a positional argument. The container targets Linux AMD64. On Apple Silicon, enable AMD64 emulation in Docker.
 
-The script will automatically find your TV and install Jellyfin!
+## Install with the Tizen SDK
 
----
+With Python 3.10 or newer, `sdb` and `tizen` installed, run `./install-no-docker.sh` from the checkout. The script downloads the standard `Jellyfin.wgt` from the [latest community release](https://github.com/jeppevinkel/jellyfin-tizen-builds/releases/latest). It checks the size and SHA-256 reported by GitHub, checks for the Tizen manifest and selects the connected TV by serial number.
 
-### Method 2: Manual Installation with Pre-built Package
+The digest verifies the download against the published asset. The build comes from a community maintainer. For certificate requirements, manual commands or your own signed package, see [the SDK guide](MANUAL_INSTALL.md). Keep the helper files with the scripts.
 
-If you prefer more control or the automated method doesn't work.
+## Connect to your server
 
-**Requirements:**
-- Tizen Studio or Tizen CLI tools
-- Samsung Smart TV in Developer Mode
+Open Jellyfin from Apps on the TV. Enter your Jellyfin server address, for example `http://192.168.1.50:8096` on a trusted home network. A browser on the TV can also open that address if you prefer to try playback before installing the client.
 
-**Steps:**
+## Troubleshooting
 
-See [MANUAL_INSTALL.md](MANUAL_INSTALL.md) for detailed instructions.
+- **TV missing from the list.** Check the host IP in Developer Mode, restart the TV, and verify the computer and TV can reach each other. Guest Wi-Fi can isolate devices.
+- **Package rejected.** Read the Tizen error before retrying. A different author certificate can prevent an update. Check the [package maintainer’s troubleshooting notes](https://github.com/jeppevinkel/jellyfin-tizen-builds) before removing an existing app.
+- **Playback or sign-in trouble.** Check the server from another device on the same network. For client issues, see [Jellyfin Tizen](https://github.com/jellyfin/jellyfin-tizen) and the [Jellyfin forum](https://forum.jellyfin.org/).
 
----
+## Tests
 
-### Method 3: Web Browser Access (No Installation Required!)
+```bash
+python3 -m unittest discover -s tests
+shellcheck -x *.sh
+```
 
-The simplest way if you just want to try Jellyfin:
+The tests use simulated commands, GitHub responses and TV listings. They run offline and leave installed apps untouched.
 
-1. Make sure you have a Jellyfin server running (on your computer or NAS)
-2. Open the web browser on your Samsung TV
-3. Navigate to: `http://YOUR_JELLYFIN_SERVER_IP:8096`
-4. Login and enjoy!
+## License
 
-**Note:** This method works but has limited functionality compared to the native app.
-
----
-
-### Method 4: Remote Installation (SSH Access)
-
-Installing remotely via SSH to someone else's computer?
-
-**📡 [Complete Remote Installation Guide (Portuguese)](INSTALACAO_REMOTA.md)**
-
-**Quick summary:**
-1. SSH into the remote machine
-2. Clone this repository
-3. Run: `./instalacao-remota.sh`
-
-The interactive script will guide you through the entire process and show you exactly what messages to send to the person at the TV!
-
----
-
-## 📋 Which Method Should I Choose?
-
-| Method | Difficulty | Best For |
-|--------|-----------|----------|
-| Docker Installer | ⭐ Easy | Most users - automated and quick |
-| Manual Install | ⭐⭐ Moderate | Users comfortable with command line |
-| Web Browser | ⭐ Very Easy | Quick testing or temporary access |
-
----
-
-## 🔧 Troubleshooting
-
-### TV Not Found
-- Ensure TV is in Developer Mode
-- Check TV and computer are on same network
-- Verify firewall isn't blocking connections
-
-### Installation Fails
-- Try restarting your TV
-- Re-enable Developer Mode
-- For Tizen 7+, you may need to sign in with your Samsung account
-
-### App Won't Start
-- Clear TV cache: Settings > Support > Device Care > Manage Storage
-- Reinstall the app
-- Check Jellyfin server is accessible
-
----
-
-## 📚 Additional Resources
-
-- [Official Jellyfin Tizen GitHub](https://github.com/jellyfin/jellyfin-tizen)
-- [Jellyfin Documentation](https://jellyfin.org/docs/)
-- [Samsung Tizen Developer Guide](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/installing-tv-sdk.html)
-
----
-
-## ⚠️ Important Notes
-
-- Samsung TVs from 2015 onwards use Tizen OS
-- Older TVs (pre-2015) use Orsay OS and have limited support
-- Some newer TVs (Tizen 7+) require Samsung account login during installation
-- Developer Mode certificates expire after some time - you may need to reinstall
-
----
-
-## 🤝 Support
-
-If you encounter issues:
-1. Check the troubleshooting section above
-2. Visit [Jellyfin Forums](https://forum.jellyfin.org/)
-3. Check [GitHub Issues](https://github.com/jellyfin/jellyfin-tizen/issues)
-
----
-
-## 📝 License
-
-This installer toolkit is released under the [MIT License](LICENSE). Jellyfin itself is licensed under GPL-2.0.
+The installer toolkit uses the [MIT License](LICENSE). Jellyfin, the community builds and the container retain their own licenses.
